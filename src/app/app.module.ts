@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Socio } from './socios/socios.component';
-import { Pago } from './pagos/pagos.component'
+import { Pago } from './pagos/pagos.component';
+import { BajasPorMes, EstadisticasComponent } from './estadisticas/estadisticas.component';
+
 
 @Injectable({
   providedIn: 'root'
@@ -60,5 +62,8 @@ export class AppService {
     return this.http.delete<void>(`${this.baseUrl}/pagos/${pagoID}`);
   }
 
+  getBajasPorMes(): Observable<BajasPorMes[]> {
+    return this.http.get<BajasPorMes[]>(`${this.baseUrl}/estadisticas/bajas-por-mes`);
+  }
 
 }

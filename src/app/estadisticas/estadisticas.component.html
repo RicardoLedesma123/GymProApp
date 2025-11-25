@@ -11,7 +11,7 @@
     <div class="collapse navbar-collapse" id="navbarMenu">
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
         <li class="nav-item"><a class="nav-link" [routerLink]="['/socios']">Socios</a></li>
-        <li class="nav-item"><a class="nav-link active" [routerLink]="['/estadisticas']">Estadísticas</a></li>
+        <li class="nav-item"><a class="nav-link" [routerLink]="['/pagos']">Pagos</a></li>
         <li class="nav-item"><a class="nav-link" [routerLink]="['/personal']">Personal</a></li>
         <li class="nav-item"><a class="nav-link" [routerLink]="['/inventario']">Inventario</a></li>
       </ul>
@@ -20,69 +20,48 @@
 </nav>
 
 <!-- Contenedor principal -->
-<div class="container mt-4 estadisticas-container">
-  <div class="card shadow-lg border-0 rounded-3">
-    <div class="card-body">
-      <h2 class="mb-4 text-secondary fw-bold">Panel de Estadísticas</h2>
-
-      <!-- Fila 1: Socios inscritos + Ingresos -->
-      <div class="row mb-4">
-        <div class="col-md-6">
-          <div class="card shadow">
-            <div class="card-header bg-primary text-white fw-bold">
-              Socios inscritos por mes
-            </div>
-            <div class="card-body text-center">
-              <div style="height:300px; width:100%;">
-                <canvas id="graficaSocios"></canvas>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-6">
-          <div class="card shadow">
-            <div class="card-header bg-success text-white fw-bold">
-              Ingresos por mes
-            </div>
-            <div class="card-body text-center">
-              <div style="height:300px; width:100%;">
-                <canvas id="graficaIngresos"></canvas>
-              </div>
-            </div>
-          </div>
+<div class="container mt-4">
+  <div class="row">
+    <!-- Gráfica 1 -->
+    <div class="col-12 col-md-6 mb-4">
+      <div class="card shadow h-100">
+        <div class="card-header bg-danger text-white fw-bold">Bajas por mes</div>
+        <div class="card-body text-center">
+          <canvas id="graficaBajas"></canvas>
         </div>
       </div>
+    </div>
 
-      <!-- Fila 2: Morosos + Recurrentes -->
-      <div class="row mb-4">
-        <div class="col-md-6">
-          <div class="card shadow">
-            <div class="card-header bg-warning fw-bold">
-              Distribución de morosos
-            </div>
-            <div class="card-body text-center">
-              <div style="height:300px; width:100%;">
-                <canvas id="graficaMorosos"></canvas>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-6">
-          <div class="card shadow">
-            <div class="card-header bg-info text-white fw-bold">
-              Recurrentes vs Nuevos socios
-            </div>
-            <div class="card-body text-center">
-              <div style="height:300px; width:100%;">
-                <canvas id="graficaRecurrentes"></canvas>
-              </div>
-            </div>
-          </div>
+    <!-- Gráfica 2 -->
+    <div class="col-12 col-md-6 mb-4">
+      <div class="card shadow h-100">
+        <div class="card-header bg-primary text-white fw-bold">Pagos por mes</div>
+        <div class="card-body text-center">
+          <canvas id="graficaPagos"></canvas>
         </div>
       </div>
+    </div>
+  </div>
 
+  <div class="row">
+    <!-- Gráfica 3 -->
+    <div class="col-12 col-md-6 mb-4">
+      <div class="card shadow h-100">
+        <div class="card-header bg-success text-white fw-bold">Socios activos</div>
+        <div class="card-body text-center">
+          <canvas id="graficaSocios"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfica 4 -->
+    <div class="col-12 col-md-6 mb-4">
+      <div class="card shadow h-100">
+        <div class="card-header bg-warning text-dark fw-bold">Inventario</div>
+        <div class="card-body text-center">
+          <canvas id="graficaInventario"></canvas>
+        </div>
+      </div>
     </div>
   </div>
 </div>
