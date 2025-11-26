@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Socio } from './socios/socios.component';
 import { Pago } from './pagos/pagos.component';
-import { BajasPorMes, EstadisticasComponent } from './estadisticas/estadisticas.component';
+import { BajasPorMes, PagosPorMes, SociosActivos, AltasPorMes, EstadisticasComponent } from './estadisticas/estadisticas.component';
 
 
 @Injectable({
@@ -65,5 +65,18 @@ export class AppService {
   getBajasPorMes(): Observable<BajasPorMes[]> {
     return this.http.get<BajasPorMes[]>(`${this.baseUrl}/estadisticas/bajas-por-mes`);
   }
+
+  getPagosPorMes(): Observable<PagosPorMes[]> {
+    return this.http.get<PagosPorMes[]>(`${this.baseUrl}/estadisticas/pagos-por-mes`);
+  }
+
+  getSociosActivos(): Observable<SociosActivos[]> {
+  return this.http.get<SociosActivos[]>(`${this.baseUrl}/estadisticas/socios-activos`);
+}
+
+  getAltasPorMes(): Observable<AltasPorMes[]> {
+  return this.http.get<AltasPorMes[]>(`${this.baseUrl}/estadisticas/altas-por-mes`);
+}
+
 
 }
