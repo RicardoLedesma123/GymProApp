@@ -1,1 +1,132 @@
-<p>personal works!</p>
+<!-- Navbar principal -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold">Personal</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
+            aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menú global -->
+        <div class="collapse navbar-collapse" id="navbarMenu">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" [routerLink]="['/socios']">Socios</a></li>
+                <li class="nav-item"><a class="nav-link" [routerLink]="['/pagos']">Pagos</a></li>
+                <li class="nav-item"><a class="nav-link" [routerLink]="['/personal']">Estadísticas</a></li>
+                <li class="nav-item"><a class="nav-link" [routerLink]="['/inventario']">Inventario</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Formulario en card -->
+<div class="d-flex justify-content-center mt-4">
+    <div class="card formulario-card shadow">
+        <div class="card-header bg-dark text-white fw-bold text-center">
+            Agregar horario
+        </div>
+        <div class="card-body">
+            <form (ngSubmit)="agregarHorario()" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" [(ngModel)]="nuevoHorario.nombre" name="nombre" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Apellido</label>
+                    <input type="text" [(ngModel)]="nuevoHorario.apellido" name="apellido" class="form-control"
+                        required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Hora inicio</label>
+                    <input type="time" [(ngModel)]="nuevoHorario.horaInicio" name="inicio" class="form-control"
+                        required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Hora fin</label>
+                    <input type="time" [(ngModel)]="nuevoHorario.horaFin" name="fin" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Color</label>
+                    <input type="color" [(ngModel)]="nuevoHorario.colorHex" name="color"
+                        class="form-control form-control-color" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" [(ngModel)]="nuevoHorario.fecha" name="fecha" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Turno</label>
+                    <select [(ngModel)]="nuevoHorario.turno" name="turno" class="form-select" required>
+                        <option value="Mañana">Mañana</option>
+                        <option value="Tarde">Tarde</option>
+                        <option value="Noche">Noche</option>
+                    </select>
+                </div>
+                <div class="col-md-12 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-success">Agregar horario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de horarios -->
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white fw-bold">
+            Tabla de horarios del personal
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered text-center align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Empleado</th>
+                        <th *ngFor="let dia of diasSemana">
+                            {{ dia.nombre }}<br>
+                            <small class="text-muted">{{ dia.fecha }}</small>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let emp of horariosAgrupados">
+                        <td class="fw-bold">{{ emp.nombre }} {{ emp.apellido }}</td>
+                        <td *ngFor="let dia of diasSemana" [style.background]="emp[dia.clave]?.colorHex || '#f8f9fa'">
+                            <div *ngIf="emp[dia.clave]">
+                                <span class="turno-label">{{ emp[dia.clave].turno }}</span><br>
+                                {{ emp[dia.clave].horaInicio }} - {{ emp[dia.clave].horaFin }}
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de validación -->
+<div class="card modal-card" *ngIf="mostrarModal">
+  <div class="card-wrapper">
+    <div class="card-icon">
+      <div class="icon-cart-box">
+        <svg viewBox="0 0 512 512" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+          <path d="M256 0c4.6 0 9.2 1 13.4 2.9L457.7 82.8c22 9.3 38.4 31 38.3 57.2c-.5 99.2-41.3 280.7-213.6 363.2c-16.7 8-36.1 8-52.8 0C57.3 420.7 16.5 239.2 16 140c-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.8 1 251.4 0 256 0zm0 66.8V444.8C394 378 431.1 230.1 432 141.4L256 66.8l0 0z" fill="#ffffff"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card-content">
+      <div class="card-title-wrapper">
+        <span class="card-title">Validación</span>
+        <span class="card-action" (click)="cerrarModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" height="15" width="15" viewBox="0 0 384 512">
+            <path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path>
+          </svg>
+        </span>
+      </div>
+      <div class="card-text">
+        No puedes asignar un horario en una fecha anterior a hoy.
+      </div>
+      <button type="button" class="btn-accept" (click)="cerrarModal()">Aceptar</button>
+    </div>
+  </div>
+</div>

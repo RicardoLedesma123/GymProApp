@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { Socio } from './socios/socios.component';
 import { Pago } from './pagos/pagos.component';
 import { BajasPorMes, PagosPorMes, SociosActivos, AltasPorMes, EstadisticasComponent } from './estadisticas/estadisticas.component';
+import { HorarioPersonal } from './personal/personal.component';
 
 
 @Injectable({
@@ -71,12 +72,20 @@ export class AppService {
   }
 
   getSociosActivos(): Observable<SociosActivos[]> {
-  return this.http.get<SociosActivos[]>(`${this.baseUrl}/estadisticas/socios-activos`);
-}
+    return this.http.get<SociosActivos[]>(`${this.baseUrl}/estadisticas/socios-activos`);
+  }
 
   getAltasPorMes(): Observable<AltasPorMes[]> {
-  return this.http.get<AltasPorMes[]>(`${this.baseUrl}/estadisticas/altas-por-mes`);
+    return this.http.get<AltasPorMes[]>(`${this.baseUrl}/estadisticas/altas-por-mes`);
+  }
+
+  getHorarios(): Observable<HorarioPersonal[]> {
+    return this.http.get<HorarioPersonal[]>(`${this.baseUrl}/HorarioPersonal/horarios`);
+  }
+
+  crearHorario(horario: HorarioPersonal): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/HorarioPersonal/horarios`, horario);
+  }
 }
 
 
-}
