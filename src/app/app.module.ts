@@ -5,6 +5,7 @@ import { Socio } from './socios/socios.component';
 import { Pago } from './pagos/pagos.component';
 import { BajasPorMes, PagosPorMes, SociosActivos, AltasPorMes, EstadisticasComponent } from './estadisticas/estadisticas.component';
 import { HorarioPersonal } from './personal/personal.component';
+import { Producto, MovimientoInventario } from './inventario/inventario.component';
 
 
 @Injectable({
@@ -86,6 +87,19 @@ export class AppService {
   crearHorario(horario: HorarioPersonal): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/HorarioPersonal/horarios`, horario);
   }
+
+  getProductos(): Observable<Producto[]> {
+    return this.http.get<Producto[]>(`${this.baseUrl}/productos`);
+  }
+
+  crearProducto(producto: Producto): Observable<Producto> {
+    return this.http.post<Producto>(`${this.baseUrl}/productos`, producto);
+  }
+
+  registrarMovimiento(movimiento: MovimientoInventario): Observable<MovimientoInventario> {
+    return this.http.post<MovimientoInventario>(`${this.baseUrl}/movimientos`, movimiento);
+  }
+
 }
 
 

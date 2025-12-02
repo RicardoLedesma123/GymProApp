@@ -1,1 +1,253 @@
-<p>inventario works!</p>
+<!-- Navbar principal -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold">Inventario</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
+      aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarMenu">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" [routerLink]="['/socios']">Socios</a></li>
+        <li class="nav-item"><a class="nav-link" [routerLink]="['/pagos']">Pagos</a></li>
+        <li class="nav-item"><a class="nav-link" [routerLink]="['/estadisticas']">Estadísticas</a></li>
+        <li class="nav-item"><a class="nav-link" [routerLink]="['/personal']">Personal</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Contenedor principal -->
+<div class="container mt-4 inventario-container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-11">
+      <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body">
+          <h2 class="mb-4 text-secondary fw-bold">Gestión de inventario</h2>
+
+          <!-- Buscador y botón -->
+          <div class="row mb-4 align-items-center">
+            <div class="col-md-6 col-sm-8">
+              <div class="input-group">
+                <span class="input-group-text bg-white">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control" placeholder="Buscar producto"
+                  [(ngModel)]="terminoBusqueda" (ngModelChange)="onBusquedaChange($event)" />
+              </div>
+            </div>
+            <div class="col-md-6 col-sm-4 text-end">
+              <button class="agregar-btn" (click)="accionBoton()">Agregar producto</button>
+            </div>
+          </div>
+
+          <!-- Tabla -->
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-primary">
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Proveedor</th>
+                  <th>Presentación</th>
+                  <th>Categoría</th>
+                  <th>Stock</th>
+                  <th>Precio Venta</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let producto of productosFiltrados">
+                  <td>{{producto.productoID}}</td>
+                  <td>{{producto.nombre}}</td>
+                  <td>{{producto.marca}}</td>
+                  <td>{{producto.presentacion}}</td>
+                  <td>{{producto.categoria}}</td>
+                  <td [ngClass]="{'text-danger fw-bold': producto.stockActual < 5}">
+                    {{producto.stockActual}}
+                  </td>
+                  <td>${{producto.precioVenta}}</td>
+                  <td>
+                    <span class="badge" [ngClass]="{
+                      'bg-success': producto.estado === 'Activo',
+                      'bg-danger': producto.estado === 'Agotado',
+                      'bg-secondary': producto.estado === 'Descontinuado'
+                    }">
+                      {{ producto.estado }}
+                    </span>
+                  </td>
+                  <td class="text-center">
+                    <button class="btn btn-outline-primary btn-sm" title="Registrar movimiento"
+                      (click)="abrirModalMovimiento(producto)">
+                      <i class="bi bi-box-arrow-in-down-left fs-4"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Agregar Producto -->
+<div *ngIf="modalAgregarVisible" class="modal fade show d-block" tabindex="-1"
+  style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content shadow rounded">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Agregar producto</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModalAgregar()"
+          aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <form #formProducto="ngForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="nombre" name="nombre"
+                  [(ngModel)]="nuevoProducto.nombre" placeholder="Nombre" required>
+                <label for="nombre">Nombre</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="marca" name="marca"
+                  [(ngModel)]="nuevoProducto.marca" placeholder="Marca">
+                <label for="marca">Marca</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="presentacion" name="presentacion"
+                  [(ngModel)]="nuevoProducto.presentacion" placeholder="Presentación">
+                <label for="presentacion">Presentación</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="categoria" name="categoria"
+                  [(ngModel)]="nuevoProducto.categoria" placeholder="Categoría" required>
+                <label for="categoria">Categoría</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating">
+                <input type="number" class="form-control" id="stockActual" name="stockActual"
+                  [(ngModel)]="nuevoProducto.stockActual" placeholder="Stock" required>
+                <label for="stockActual">Stock</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating">
+                <input type="number" class="form-control" id="precioVenta" name="precioVenta"
+                  [(ngModel)]="nuevoProducto.precioVenta" placeholder="Precio Venta" step="0.01" required>
+                <label for="precioVenta">Precio Venta</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating">
+                <select class="form-select" id="estado" name="estado"
+                  [(ngModel)]="nuevoProducto.estado" required>
+                  <option value="Activo">Activo</option>
+                  <option value="Agotado">Agotado</option>
+                  <option value="Descontinuado">Descontinuado</option>
+                </select>
+                <label for="estado">Estado</label>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cerrarModalAgregar()">Cerrar</button>
+        <button class="btn btn-primary" [disabled]="!formProducto.valid" (click)="confirmarAgregar()">
+          Guardar producto
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Movimiento -->
+<div *ngIf="modalMovimientoVisible" class="modal fade show d-block" tabindex="-1"
+  style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content shadow rounded">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Movimiento de {{productoSeleccionado?.nombre}}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModalMovimiento()" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Formulario de movimiento -->
+        <form #formMovimiento="ngForm">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="form-floating">
+                <select class="form-select" id="tipoMovimiento" name="tipoMovimiento"
+                        [(ngModel)]="nuevoMovimiento.tipoMovimiento" required>
+                  <option value="Entrada">Entrada</option>
+                  <option value="Salida">Salida</option>
+                </select>
+                <label for="tipoMovimiento">Tipo de movimiento</label>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-floating">
+                <input type="number" class="form-control" id="cantidad" name="cantidad"
+                       [(ngModel)]="nuevoMovimiento.cantidad" placeholder="Cantidad" min="1" required>
+                <label for="cantidad">Cantidad</label>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="observaciones" name="observaciones"
+                       [(ngModel)]="nuevoMovimiento.observaciones" placeholder="Observaciones">
+                <label for="observaciones">Observaciones</label>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Historial de movimientos -->
+        <h6 class="mt-4">Historial de movimientos</h6>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered align-middle">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Observaciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let mov of historialMovimientos">
+                <td>{{mov.fechaMovimiento | date:'dd/MM/yyyy HH:mm'}}</td>
+                <td>{{mov.tipoMovimiento}}</td>
+                <td>{{mov.cantidad}}</td>
+                <td>{{mov.observaciones}}</td>
+              </tr>
+              <tr *ngIf="historialMovimientos.length === 0">
+                <td colspan="4" class="text-center text-muted">Sin movimientos registrados</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cerrarModalMovimiento()">Cerrar</button>
+        <button class="btn btn-primary" [disabled]="!formMovimiento.valid" (click)="confirmarMovimiento()">
+          Confirmar movimiento
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

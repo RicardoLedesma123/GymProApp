@@ -1,0 +1,95 @@
+/* Contenedor principal */
+.pagos-container {
+  padding: 20px;
+}
+
+/* Card más limpia y profesional */
+.card {
+  border-radius: 12px;
+  border: none;
+}
+
+.card-body {
+  padding: 30px;
+}
+
+/* Título */
+.card-body h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #495057;
+}
+
+/* Tabla */
+.table th {
+  text-align: center;
+  font-weight: 600;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+/* Badges */
+.badge {
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+/* Botón de pagos */
+.pago-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease-in-out;
+}
+
+.pago-btn:hover {
+  background-color: #198754;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+/* Ícono más grande */
+.pago-icon {
+  font-size: 1.5rem;
+}
+
+.table thead th {
+  background-color: #cbe0ff; /* Bootstrap azul primario */
+  color: rgb(0, 0, 0);
+  font-weight: 600;
+  text-align: center;
+}
+
+.agregar-btn {
+  padding: 1.3em 3em;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  font-weight: 500;
+  color: #000;
+  background-color: #fff;
+  border: none;
+  border-radius: 45px;
+  
+  box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease 0s;
+  cursor: pointer;
+  outline: none;
+}
+
+.agregar-btn:hover {
+  background-color: #cbe0ff;
+  box-shadow: 0px 15px 20px rgba(10, 120, 245, 0.4);
+  color: #000000;
+  transform: translateY(-7px);
+}
+
+.agregar-btn:active {
+  transform: translateY(-1px);
+}

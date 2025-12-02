@@ -86,10 +86,10 @@ body {
   gap: 0.5rem;
 }
 
-input[type="user"],
+input[type="text"],
 input[type="password"] {
   width: 100%;
-  padding: 1rem 0.75rem;
+  padding: 0.75rem 0.5rem;
   border: none;
   border-radius: 0.5rem;
   background-color: var(--clr-alpha);
@@ -97,6 +97,16 @@ input[type="password"] {
   color: #fff;
 }
 
+input[type="text"]:focus,
+input[type="password"]:focus {
+  background-color: var(--clr-alpha);
+  outline: 2px solid var(--clr);
+}
+
+input[type="text"]:valid,
+input[type="password"]:valid {
+  background-color: var(--clr-alpha);
+}
 input:focus {
   outline: 2px solid var(--clr);
 }
@@ -207,4 +217,61 @@ input:focus {
   .user-profile-inner p {
     font-size: 0.95rem;
   }
+}
+
+/* MODAL PERSONALIZADO */
+.custom-modal {
+  background-color: #212121;
+  color: #fff;
+  border-radius: 20px;
+  box-shadow: 0 0 25px rgba(88, 188, 130, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal-header {
+  background: linear-gradient(to right, #58bc82, #2e8eff);
+  border-bottom: none;
+  color: #fff;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  padding: 1rem 1.5rem;
+}
+
+.modal-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.25rem;
+}
+
+.modal-body {
+  text-align: center;
+  font-size: 1.1rem;
+  padding: 1.5rem;
+}
+
+.modal-footer {
+  border-top: none;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.btn-outline-light {
+  border-color: #58bc82;
+  color: #58bc82;
+  font-weight: 600;
+}
+
+.btn-outline-light:hover {
+  background-color: #58bc82;
+  color: #212121;
+}
+
+.btn-close-white {
+  filter: invert(1);
+}
+
+.modal-dialog {
+  margin-top: -30vh;
+  margin-left: auto;
+  margin-right: auto;
 }
