@@ -65,3 +65,27 @@
   font-weight: 600;
   text-align: center;
 }
+
+.custom-modal {
+  background-color: #212121;
+  color: #fff;
+  border-radius: 15px;
+  box-shadow: 0 0 25px rgba(88, 188, 130, 0.6);
+}
+
+.modal-header {
+  background: linear-gradient(to right, #58bc82, #2e8eff);
+  color: #fff;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+
+.modal-body {
+  text-align: left;
+  font-size: 1rem;
+}
+
+.modal-footer {
+  border-top: none;
+  justify-content: space-between;
+}

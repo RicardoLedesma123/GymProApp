@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { debounceTime, Subject } from 'rxjs';
 import { AppService } from '../app.module';
+import * as bootstrap from 'bootstrap';
 
 // Modelo de socio (igual que en socios)
 export interface Socio {
@@ -24,6 +25,13 @@ export interface Pago {
   metodoPago: string;
   alCorriente: boolean;
 }
+
+export interface Visita {
+  numeroPersonas: number;
+  totalRecaudado: number;
+  fechaVisita: string;
+}
+
 
 @Component({
   selector: 'app-pagos',
@@ -53,12 +61,21 @@ export class PagosComponent implements OnInit {
     alCorriente: false
   };
 
+  historialVisitas: Visita[] = [];
+  numPersonas: number = 0;
+  precioVisita: number = 40;
+  totalVisitas: number = 0;
+
+
   hoy: string = new Date().toISOString().split('T')[0];
 
-  constructor(private appService: AppService, private http: HttpClient) {}
+
+  constructor(private appService: AppService, private http: HttpClient) { }
+
 
   ngOnInit(): void {
     this.cargarSocios();
+
 
     // Buscador con debounce
     this.busquedaSubject.pipe(
@@ -116,50 +133,103 @@ export class PagosComponent implements OnInit {
   }
 
   confirmarPago(): void {
-  if (!this.socioConPagos || !this.nuevoPago.fechaPago || !this.nuevoPago.monto || !this.nuevoPago.metodoPago) {
-    return;
+    if (!this.socioConPagos || !this.nuevoPago.fechaPago || !this.nuevoPago.monto || !this.nuevoPago.metodoPago) {
+      return;
+    }
+    // Validacion de calendario
+
+    const fechaSeleccionada = new Date(this.nuevoPago.fechaPago);
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    if (fechaSeleccionada > hoy) {
+      alert("La fecha de pago no puede ser posterior a hoy.");
+      return;
+    }
+
+    const pago: Pago = {
+      fechaPago: this.nuevoPago.fechaPago,
+      monto: this.nuevoPago.monto,
+      metodoPago: this.nuevoPago.metodoPago,
+      alCorriente: true
+    };
+
+    this.appService.registrarPago(this.socioConPagos.socioID, pago).subscribe({
+      next: () => {
+        // Recargar historial de pagos del socio
+        this.appService.getPagosPorSocio(this.socioConPagos!.socioID).subscribe({
+          next: (pagos) => {
+            this.historialPagos = pagos;
+            this.ultimoPago = pagos.length > 0 ? pagos[pagos.length - 1] : null;
+          }
+        });
+
+        // Recargar lista de socios para reflejar cambios en la tabla de Pagos
+        this.cargarSocios();
+
+        // Reset del formulario
+        this.nuevoPago = {
+          fechaPago: '',
+          monto: 0,
+          metodoPago: '',
+          alCorriente: false
+        };
+
+        console.log('Pago registrado correctamente');
+      },
+      error: (err) => console.error('Error al registrar pago:', err)
+    });
   }
-  // Validacion de calendario
 
-  const fechaSeleccionada = new Date(this.nuevoPago.fechaPago);
-  const hoy = new Date();
-  hoy.setHours(0,0,0,0);
-  if(fechaSeleccionada > hoy){
-    alert("La fecha de pago no puede ser posterior a hoy.");
-    return;
+  calcularTotalVisitas(): void {
+    this.totalVisitas = this.numPersonas * this.precioVisita;
   }
 
-  const pago: Pago = {
-    fechaPago: this.nuevoPago.fechaPago,
-    monto: this.nuevoPago.monto,
-    metodoPago: this.nuevoPago.metodoPago,
-    alCorriente: true 
-  };
+  guardarVisitas(): void {
+    const visitaDto = {
+      numeroPersonas: this.numPersonas,
+      totalRecaudado: this.totalVisitas,
+      fechaVisita: new Date().toISOString()
+    };
 
-  this.appService.registrarPago(this.socioConPagos.socioID, pago).subscribe({
-    next: () => {
-      // Recargar historial de pagos del socio
-      this.appService.getPagosPorSocio(this.socioConPagos!.socioID).subscribe({
-        next: (pagos) => {
-          this.historialPagos = pagos;
-          this.ultimoPago = pagos.length > 0 ? pagos[pagos.length - 1] : null;
+    this.appService.registrarVisita(visitaDto).subscribe({
+      next: () => {
+        console.log("Visita registrada en BD");
+        this.cerrarModalVisitas();
+        this.cargarSocios();
+
+        // Mostrar modal de confirmación
+        const confirmModalEl = document.getElementById('confirmacionModal');
+        if (confirmModalEl) {
+          const confirmModal = new bootstrap.Modal(confirmModalEl);
+          confirmModal.show();
+
+          // Ocultar automáticamente después de 2 segundos
+          setTimeout(() => confirmModal.hide(), 2000);
         }
-      });
+      },
+      error: (err) => console.error("Error al registrar visita:", err)
+    });
+  }
 
-      // Recargar lista de socios para reflejar cambios en la tabla de Pagos
-      this.cargarSocios();
 
-      // Reset del formulario
-      this.nuevoPago = {
-        fechaPago: '',
-        monto: 0,
-        metodoPago: '',
-        alCorriente: false
-      };
+  cerrarModalVisitas(): void {
+    this.numPersonas = 0;
+    this.totalVisitas = 0;
 
-      console.log('Pago registrado correctamente');
-    },
-    error: (err) => console.error('Error al registrar pago:', err)
-  });
-}
+    const modalElement = document.getElementById('visitasModal');
+    if (modalElement) {
+      const modal = bootstrap.Modal.getInstance(modalElement);
+      if (modal) {
+        modal.hide();
+      }
+    }
+
+    // Limpieza extra por si el backdrop queda colgado
+    document.body.classList.remove('modal-open');
+    const backdrops = document.getElementsByClassName('modal-backdrop');
+    while (backdrops.length > 0) {
+      backdrops[0].parentNode?.removeChild(backdrops[0]);
+    }
+  }
+
 }

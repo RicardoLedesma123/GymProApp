@@ -100,6 +100,13 @@ export class AppService {
     return this.http.post<MovimientoInventario>(`${this.baseUrl}/movimientos`, movimiento);
   }
 
+  registrarVisita(visita: any) {
+  return this.http.post('https://localhost:7140/api/pagos/visitas', visita);
+}
+  getVisitas() {
+    return this.http.get('/api/pagos/visitas');
+  }
+
 }
 
 
