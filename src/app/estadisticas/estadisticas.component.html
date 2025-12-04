@@ -1,7 +1,13 @@
 <!-- Navbar principal -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
   <div class="container-fluid">
-    <a class="navbar-brand fw-bold">Estadísticas</a>
+    <!-- Marca + título -->
+    <a class="navbar-brand fw-bold d-flex align-items-center" [routerLink]="['/home']">
+      <span class="ms-2 fs-4">GymPro</span> <!-- margen extra -->
+      <span class="ms-4 "> |</span>
+      <span class="ms-4 fs-5">Estadísticas</span>
+    </a>
+
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
       aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -10,10 +16,24 @@
     <!-- Menú global -->
     <div class="collapse navbar-collapse" id="navbarMenu">
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-        <li class="nav-item"><a class="nav-link" [routerLink]="['/socios']">Socios</a></li>
-        <li class="nav-item"><a class="nav-link" [routerLink]="['/pagos']">Pagos</a></li>
-        <li class="nav-item"><a class="nav-link" [routerLink]="['/personal']">Personal</a></li>
-        <li class="nav-item"><a class="nav-link" [routerLink]="['/inventario']">Inventario</a></li>
+        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/socios']">Socios</a></li>
+        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/pagos']">Pagos</a></li>
+        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/personal']">Personal</a></li>
+        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/inventario']">Inventario</a></li>
+
+        <!-- Ícono de usuario con dropdown -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button"
+            data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle fs-3"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li><a class="dropdown-item" (click)="cerrarSesion()">Cerrar Sesión</a></li>
+          </ul>
+        </li>
       </ul>
     </div>
   </div>
@@ -32,7 +52,7 @@
       </div>
     </div>
 
-    <!-- Gráfica 4 (ahora en 2do lugar) -->
+    <!-- Gráfica 2 -->
     <div class="col-12 col-md-6 mb-4">
       <div class="card shadow h-100">
         <div class="card-header bg-success text-white fw-bold">Altas por mes</div>
@@ -44,7 +64,7 @@
   </div>
 
   <div class="row">
-    <!-- Gráfica 2 -->
+    <!-- Gráfica 3 -->
     <div class="col-12 col-md-6 mb-4">
       <div class="card shadow h-100">
         <div class="card-header bg-primary text-white fw-bold">Pagos por mes</div>
@@ -54,12 +74,34 @@
       </div>
     </div>
 
-    <!-- Gráfica 3 -->
+    <!-- Gráfica 4 -->
     <div class="col-12 col-md-6 mb-4">
       <div class="card shadow h-100">
         <div class="card-header bg-info text-white fw-bold">Socios activos</div>
         <div class="card-body text-center">
           <canvas id="graficaSocios"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Gráfica 5 -->
+    <div class="col-12 col-md-6 mb-4">
+      <div class="card shadow h-100">
+        <div class="card-header bg-success text-white fw-bold">Ganancia de Productos</div>
+        <div class="card-body text-center">
+          <canvas id="graficaGanancia"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfica 6 -->
+    <div class="col-12 col-md-6 mb-4">
+      <div class="card shadow h-100">
+        <div class="card-header bg-warning text-dark fw-bold">Ingresos Visitas</div>
+        <div class="card-body text-center">
+          <canvas id="graficaIngresosVisitas"></canvas>
         </div>
       </div>
     </div>

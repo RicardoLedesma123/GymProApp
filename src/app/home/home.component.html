@@ -24,17 +24,24 @@
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 
-          <!-- Usuarios -->
+        </ul>
+
+        <!-- Ícono de usuario con dropdown -->
+        <ul class="navbar-nav ms-auto">
           <li class="nav-item dropdown">
-            <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="#">Administración de Socios</a></li> <!-- CRUD DE SOCIOS -->
-              <li><a class="dropdown-item" href="#">Citas y Reservas</a></li>
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button"
+              data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle fs-3"></i> <!-- Bootstrap Icons -->
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+              <li><a class="dropdown-item" (click)="cerrarSesion()">Cerrar Sesión</a></li>
             </ul>
           </li>
         </ul>
       </div>
     </div>
   </nav>
+
 
   <div class="content-wrap">
     <!-- Iconos De Home -->

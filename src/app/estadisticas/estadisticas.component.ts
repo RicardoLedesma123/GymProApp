@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { Chart, registerables } from 'chart.js';
 import { AppService } from '../app.module';
 
@@ -11,19 +11,32 @@ export interface BajasPorMes {
   totalBajas: number;
 }
 
-export interface PagosPorMes{
+export interface PagosPorMes {
   mes: string;
   totalPagos: number;
 }
 
-export interface SociosActivos{
+export interface SociosActivos {
   totalActivos: number;
 }
 
-export interface AltasPorMes{
+export interface AltasPorMes {
   mes: string;
   totalAltas: number;
 }
+
+export interface GananciaProductos {
+  mes: number;
+  año: number;
+  gananciaNeta: number;
+}
+
+export interface IngresosVisitas {
+  mes: number;
+  año: number;
+  totalRecaudado: number;
+}
+
 
 @Component({
   selector: 'app-estadisticas',
@@ -38,8 +51,9 @@ export class EstadisticasComponent implements OnInit {
   pagos: PagosPorMes[] = [];
   sociosActivos: SociosActivos[] = [];
   altas: AltasPorMes[] = [];
+  ingresosVisitas: IngresosVisitas[] = [];
 
-  constructor(private appService: AppService) {}
+  constructor(private appService: AppService, private router: Router) { }
 
   ngOnInit(): void {
     this.appService.getBajasPorMes().subscribe(data => {
@@ -61,74 +75,112 @@ export class EstadisticasComponent implements OnInit {
       this.altas = data;
       this.renderGraficaAltas();
     });
+
+    this.appService.getGananciaProductos().subscribe(data => {
+      this.renderGraficaGanancia(data);
+    });
+
+    this.appService.getIngresosVisitas().subscribe(data => {
+      this.ingresosVisitas = data;
+      this.renderGraficaIngresosVisitas();
+    });
+
+
+  }
+
+  renderGraficaIngresosVisitas(): void {
+    const ctx = document.getElementById('graficaIngresosVisitas') as HTMLCanvasElement;
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: this.ingresosVisitas.map(x => `${x.mes}/${x.año}`),
+        datasets: [{
+          label: 'Ingresos Visitas',
+          data: this.ingresosVisitas.map(x => x.totalRecaudado),
+          backgroundColor: '#ffc107',
+          borderColor: '#ff9800',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Ingresos Visitas' }
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
   }
 
   renderGraficaAltas(): void {
-  const ctx = document.getElementById('graficaAltas') as HTMLCanvasElement;
-  new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: this.altas.map(x => x.mes),
-      datasets: [{
-        label: 'Altas por mes',
-        data: this.altas.map(x => x.totalAltas),
-        backgroundColor: '#198754'
-      }]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: { display: true },
-        title: { display: true, text: 'Altas por mes' }
+    const ctx = document.getElementById('graficaAltas') as HTMLCanvasElement;
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: this.altas.map(x => x.mes),
+        datasets: [{
+          label: 'Altas por mes',
+          data: this.altas.map(x => x.totalAltas),
+          backgroundColor: '#198754'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Altas por mes' }
+        }
       }
-    }
-  });
-}
+    });
+  }
 
   renderGraficaSociosActivos(): void {
-  const ctx = document.getElementById('graficaSocios') as HTMLCanvasElement;
-  new Chart(ctx, {
-    type: 'doughnut',
-    data: {
-      labels: ['Socios activos'],
-      datasets: [{
-        label: 'Socios activos',
-        data: [this.sociosActivos[0]?.totalActivos || 0],
-        backgroundColor: ['#13d0ffff']
-      }]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: { display: true },
-        title: { display: true, text: 'Socios activos' }
+    const ctx = document.getElementById('graficaSocios') as HTMLCanvasElement;
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Socios activos'],
+        datasets: [{
+          label: 'Socios activos',
+          data: [this.sociosActivos[0]?.totalActivos || 0],
+          backgroundColor: ['#13d0ffff']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Socios activos' }
+        }
       }
-    }
-  });
-}
+    });
+  }
 
 
   renderGraficaPagos(): void {
-  const ctx = document.getElementById('graficaPagos') as HTMLCanvasElement;
-  new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: this.pagos.map(x => x.mes),
-      datasets: [{
-        label: 'Pagos por mes',
-        data: this.pagos.map(x => x.totalPagos),
-        backgroundColor: '#0d6efd'
-      }]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: { display: true },
-        title: { display: true, text: 'Pagos por mes' }
+    const ctx = document.getElementById('graficaPagos') as HTMLCanvasElement;
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: this.pagos.map(x => x.mes),
+        datasets: [{
+          label: 'Pagos por mes',
+          data: this.pagos.map(x => x.totalPagos),
+          backgroundColor: '#0d6efd'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Pagos por mes' }
+        }
       }
-    }
-  });
-}
+    });
+  }
 
 
   renderGraficaBajas(): void {
@@ -157,4 +209,40 @@ export class EstadisticasComponent implements OnInit {
       }
     });
   }
+
+  cerrarSesion() {
+    // Limpias el token o cualquier dato de sesión
+    localStorage.removeItem('token');
+
+    // Rediriges al login
+    this.router.navigate(['/login']);
+  }
+
+  renderGraficaGanancia(data: GananciaProductos[]): void {
+    const ctx = document.getElementById('graficaGanancia') as HTMLCanvasElement;
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.map(x => `${x.mes}/${x.año}`),
+        datasets: [{
+          label: 'Ganancia de Productos',
+          data: data.map(x => x.gananciaNeta),
+          backgroundColor: 'rgba(40, 167, 69, 0.7)',
+          borderColor: 'rgba(40, 167, 69, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Ganancia de Productos' }
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+
 }

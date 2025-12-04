@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { debounceTime, Subject } from 'rxjs';
 import { AppService } from '../app.module';
@@ -70,7 +70,7 @@ export class PagosComponent implements OnInit {
   hoy: string = new Date().toISOString().split('T')[0];
 
 
-  constructor(private appService: AppService, private http: HttpClient) { }
+  constructor(private appService: AppService, private http: HttpClient, private router: Router) { }
 
 
   ngOnInit(): void {
@@ -224,12 +224,17 @@ export class PagosComponent implements OnInit {
       }
     }
 
-    // Limpieza extra por si el backdrop queda colgado
     document.body.classList.remove('modal-open');
     const backdrops = document.getElementsByClassName('modal-backdrop');
     while (backdrops.length > 0) {
       backdrops[0].parentNode?.removeChild(backdrops[0]);
     }
   }
+
+  cerrarSesion() {
+    localStorage.removeItem('token'); // Limpias sesión
+    this.router.navigate(['/login']); // Rediriges al login
+  }
+
 
 }

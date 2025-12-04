@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AppService } from '../app.module';
 
@@ -48,7 +48,7 @@ export class PersonalComponent implements OnInit {
 
   mostrarModal = false;
 
-  constructor(private appService: AppService) { }
+  constructor(private appService: AppService, private router: Router) { }
 
   ngOnInit(): void {
     this.generarSemanaActual();
@@ -171,4 +171,10 @@ export class PersonalComponent implements OnInit {
       };
     });
   }
+
+  cerrarSesion() {
+    localStorage.removeItem('token'); // Limpias sesión
+    this.router.navigate(['/login']); // Rediriges al login
+  }
+
 }

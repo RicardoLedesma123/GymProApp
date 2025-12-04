@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { Chart, registerables } from 'chart.js';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -73,7 +73,7 @@ export class InventarioComponent implements OnInit {
 
   private apiUrl = 'https://localhost:7140/api/inventario';
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private router: Router) { }
 
   ngOnInit(): void {
     this.getProductos();
@@ -205,6 +205,11 @@ export class InventarioComponent implements OnInit {
       }
     });
   }
+  cerrarSesion() {
+    localStorage.removeItem('token'); // Limpias sesión
+    this.router.navigate(['/login']); // Rediriges al login
+  }
+
 
 
 }

@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Socio } from './socios/socios.component';
 import { Pago } from './pagos/pagos.component';
-import { BajasPorMes, PagosPorMes, SociosActivos, AltasPorMes, EstadisticasComponent } from './estadisticas/estadisticas.component';
+import { BajasPorMes, PagosPorMes, SociosActivos, AltasPorMes, GananciaProductos, EstadisticasComponent, IngresosVisitas } from './estadisticas/estadisticas.component';
 import { HorarioPersonal } from './personal/personal.component';
 import { Producto, MovimientoInventario } from './inventario/inventario.component';
 
@@ -80,6 +80,16 @@ export class AppService {
     return this.http.get<AltasPorMes[]>(`${this.baseUrl}/estadisticas/altas-por-mes`);
   }
 
+  getGananciaProductos(): Observable<GananciaProductos[]> {
+  return this.http.get<GananciaProductos[]>(`${this.baseUrl}/estadisticas/ganancia-productos`);
+}
+
+
+getIngresosVisitas(): Observable<IngresosVisitas[]> {
+  return this.http.get<IngresosVisitas[]>(`${this.baseUrl}/estadisticas/ingresos-visitas`);
+}
+
+
   getHorarios(): Observable<HorarioPersonal[]> {
     return this.http.get<HorarioPersonal[]>(`${this.baseUrl}/HorarioPersonal/horarios`);
   }
@@ -101,8 +111,8 @@ export class AppService {
   }
 
   registrarVisita(visita: any) {
-  return this.http.post('https://localhost:7140/api/pagos/visitas', visita);
-}
+    return this.http.post('https://localhost:7140/api/pagos/visitas', visita);
+  }
   getVisitas() {
     return this.http.get('/api/pagos/visitas');
   }

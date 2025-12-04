@@ -13,3 +13,8 @@ canvas {
 h2 {
   font-size: 1.25rem;
 }
+
+:host {
+  display: block;
+  padding-bottom: 9.2rem;
+}

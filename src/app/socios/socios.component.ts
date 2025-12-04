@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { AppService } from '../app.module';
 import { debounceTime, Subject } from 'rxjs';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 
 export interface Socio {
   socioID: number;
@@ -47,7 +47,7 @@ export class SociosComponent implements OnInit {
   terminoBusqueda: string = '';
   private busquedaSubject = new Subject<string>();
 
-  constructor(private appService: AppService, private http: HttpClient) {
+  constructor(private appService: AppService, private http: HttpClient,  private router: Router) {
 
   }
 
@@ -253,6 +253,12 @@ export class SociosComponent implements OnInit {
     this.modalFotoVisible = false;
     this.socioConFoto = null;
   }
+
+  cerrarSesion() {
+    localStorage.removeItem('token'); // Limpias sesión
+    this.router.navigate(['/login']); // Rediriges al login
+  }
+
 
 
 
