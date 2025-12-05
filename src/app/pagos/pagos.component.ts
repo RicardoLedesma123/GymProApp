@@ -15,7 +15,8 @@ export interface Socio {
   apellidoMaterno: string;
   email: string;
   alCorriente: boolean;
-  fechaPago?: string
+  fechaPago?: string;
+  fechaRegistro?: string;
 }
 
 // Modelo de pago (con nombres que coinciden con el backend)
@@ -24,6 +25,7 @@ export interface Pago {
   monto: number;
   metodoPago: string;
   alCorriente: boolean;
+  fechaRegistro?: string;
 }
 
 export interface Visita {
@@ -68,9 +70,14 @@ export class PagosComponent implements OnInit {
 
 
   hoy: string = new Date().toISOString().split('T')[0];
+  maxAdelanto: string;
 
 
-  constructor(private appService: AppService, private http: HttpClient, private router: Router) { }
+  constructor(private appService: AppService, private http: HttpClient, private router: Router) {
+    const limite = new Date();
+    limite.setMonth(limite.getMonth() + 1);
+    this.maxAdelanto = limite.toISOString().split('T')[0];
+   }
 
 
   ngOnInit(): void {
@@ -133,52 +140,52 @@ export class PagosComponent implements OnInit {
   }
 
   confirmarPago(): void {
-    if (!this.socioConPagos || !this.nuevoPago.fechaPago || !this.nuevoPago.monto || !this.nuevoPago.metodoPago) {
-      return;
-    }
-    // Validacion de calendario
-
-    const fechaSeleccionada = new Date(this.nuevoPago.fechaPago);
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
-    if (fechaSeleccionada > hoy) {
-      alert("La fecha de pago no puede ser posterior a hoy.");
-      return;
-    }
-
-    const pago: Pago = {
-      fechaPago: this.nuevoPago.fechaPago,
-      monto: this.nuevoPago.monto,
-      metodoPago: this.nuevoPago.metodoPago,
-      alCorriente: true
-    };
-
-    this.appService.registrarPago(this.socioConPagos.socioID, pago).subscribe({
-      next: () => {
-        // Recargar historial de pagos del socio
-        this.appService.getPagosPorSocio(this.socioConPagos!.socioID).subscribe({
-          next: (pagos) => {
-            this.historialPagos = pagos;
-            this.ultimoPago = pagos.length > 0 ? pagos[pagos.length - 1] : null;
-          }
-        });
-
-        // Recargar lista de socios para reflejar cambios en la tabla de Pagos
-        this.cargarSocios();
-
-        // Reset del formulario
-        this.nuevoPago = {
-          fechaPago: '',
-          monto: 0,
-          metodoPago: '',
-          alCorriente: false
-        };
-
-        console.log('Pago registrado correctamente');
-      },
-      error: (err) => console.error('Error al registrar pago:', err)
-    });
+  if (!this.socioConPagos || !this.nuevoPago.fechaPago || !this.nuevoPago.monto || !this.nuevoPago.metodoPago) {
+    return;
   }
+
+  const fechaSeleccionada = new Date(this.nuevoPago.fechaPago);
+
+  // Validar que no sea antes de la fecha de registro
+  if (this.socioConPagos.fechaRegistro) {
+    const fechaRegistro = new Date(this.socioConPagos.fechaRegistro);
+    if (fechaSeleccionada < fechaRegistro) {
+      alert("La fecha de pago no puede ser anterior a la fecha de registro del socio.");
+      return;
+    }
+  }
+
+  // Validar que no sea demasiado futura (ej. más de 1 mes adelantado)
+  const maxAdelanto = new Date();
+  maxAdelanto.setMonth(maxAdelanto.getMonth() + 1);
+  if (fechaSeleccionada > maxAdelanto) {
+    alert("La fecha de pago no puede ser más de un mes en el futuro.");
+    return;
+  }
+
+  const pago: Pago = {
+    fechaPago: this.nuevoPago.fechaPago!,
+    monto: this.nuevoPago.monto!,
+    metodoPago: this.nuevoPago.metodoPago!,
+    alCorriente: true,
+    fechaRegistro: this.socioConPagos.fechaRegistro
+  };
+
+  this.appService.registrarPago(this.socioConPagos.socioID, pago).subscribe({
+    next: () => {
+      this.appService.getPagosPorSocio(this.socioConPagos!.socioID).subscribe({
+        next: (pagos) => {
+          this.historialPagos = pagos;
+          this.ultimoPago = pagos.length > 0 ? pagos[pagos.length - 1] : null;
+        }
+      });
+      this.cargarSocios();
+      this.nuevoPago = { fechaPago: '', monto: 0, metodoPago: '', alCorriente: false };
+      console.log('Pago registrado correctamente');
+    },
+    error: (err) => console.error('Error al registrar pago:', err)
+  });
+}
 
   calcularTotalVisitas(): void {
     this.totalVisitas = this.numPersonas * this.precioVisita;

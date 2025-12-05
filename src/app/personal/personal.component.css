@@ -128,3 +128,29 @@
   background-color: #e3f2fd;
   border: 1px solid #2196f3;
 }
+
+:host {
+  display: block;
+  padding-bottom: 60px;
+}
+
+.table th, .table td {
+  vertical-align: middle;
+  text-align: center;
+  padding: 12px;
+}
+
+.turno-label {
+  font-weight: bold;
+  color: #212529;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.table td {
+  background-color: #f8f9fa;
+}
+
+.table-bordered td, .table-bordered th {
+  border: 1px solid #dee2e6;
+}

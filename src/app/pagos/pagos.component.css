@@ -60,7 +60,7 @@
 }
 
 .table thead th {
-  background-color: #cbe0ff; /* Bootstrap azul primario */
+  background-color: #cbe0ff;
   color: rgb(0, 0, 0);
   font-weight: 600;
   text-align: center;

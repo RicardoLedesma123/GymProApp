@@ -31,6 +31,17 @@
   }
 }
 
+.socios-container table th{
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+socios-container table td{
+  font-size: 3rem;
+  vertical-align: middle;
+}
+
 /* From Uiverse.io by Yaya12085 */ 
 .Btn {
   display: flex;
