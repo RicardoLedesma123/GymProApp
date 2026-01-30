@@ -1,118 +1,149 @@
-<!-- Navbar principal -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
-  <div class="container-fluid">
-    <!-- Marca + título -->
-    <a class="navbar-brand fw-bold d-flex align-items-center" [routerLink]="['/home']">
-      <span class="ms-2 fs-4">GymPro</span>
-      <span class="ms-4 "> |</span>
-      <span class="ms-4 fs-5">Socios</span>
-    </a>
+<!-- Mobile Menu Toggle -->
+<button class="mobile-menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('show')">
+  <i class="bi bi-list"></i>
+</button>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
-      aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
+<!-- Sidebar Overlay for mobile -->
+<div class="sidebar-overlay" onclick="document.querySelector('.sidebar').classList.remove('show')"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <i class="bi bi-lightning-charge-fill"></i>
+      <span class="logo-text">GymPro</span>
+    </div>
+    <button class="close-sidebar" onclick="document.querySelector('.sidebar').classList.remove('show')">
+      <i class="bi bi-x-lg"></i>
     </button>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <a class="nav-item active">
+      <i class="bi bi-people-fill"></i>
+      <span>Socios</span>
+    </a>
+    <a [routerLink]="['/pagos']" class="nav-item">
+      <i class="bi bi-credit-card"></i>
+      <span>Pagos</span>
+    </a>
+    <a [routerLink]="['/estadisticas']" class="nav-item">
+      <i class="bi bi-bar-chart-fill"></i>
+      <span>Estadísticas</span>
+    </a>
+    <a [routerLink]="['/personal']" class="nav-item">
+      <i class="bi bi-person-badge"></i>
+      <span>Personal</span>
+    </a>
+    <a [routerLink]="['/inventario']" class="nav-item">
+      <i class="bi bi-box-seam"></i>
+      <span>Inventario</span>
+    </a>
+  </nav>
+  
+  <div class="sidebar-footer">
+    <div class="user-profile">
+      <i class="bi bi-person-circle"></i>
+      <span>Usuario</span>
+    </div>
+    <button class="logout-btn" (click)="cerrarSesion()">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Cerrar Sesión</span>
+    </button>
+  </div>
+</div>
 
-    <!-- Menú global -->
-    <div class="collapse navbar-collapse" id="navbarMenu">
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/pagos']">Pagos</a></li>
-        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/estadisticas']">Estadísticas</a></li>
+<!-- Sidebar Toggle Button -->
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('collapsed'); document.querySelector('.main-content').classList.toggle('sidebar-collapsed');">
+  <i class="bi bi-chevron-left toggle-icon"></i>
+</button>
 
-        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/personal']">Personal</a></li>
-        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/inventario']">Inventario</a></li>
-
-
-        <!-- Ícono de usuario con dropdown -->
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button"
-            data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-person-circle fs-3"></i>
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-            <li><a class="dropdown-item" (click)="cerrarSesion()">Cerrar Sesión</a></li>
-          </ul>
-        </li>
-      </ul>
+<!-- Main Content -->
+<div class="main-content">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Gestión de Socios</h1>
+      <p class="subtitle">Administra y visualiza la información de tus miembros</p>
     </div>
   </div>
-</nav>
 
-<!-- Contenedor principal -->
-<div class="container mt-4 socios-container">
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <h2 class="mb-4 text-secondary">Visualizar socios</h2>
+  <!-- Content Container -->
+  <div class="content-container">
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input 
+          type="text" 
+          placeholder="Buscar por nombre, email o ID..." 
+          [(ngModel)]="terminoBusqueda"
+          (ngModelChange)="onBusquedaChange($event)"
+        />
+      </div>
+      
+      <div class="action-buttons">
+        <button class="btn-secondary-action" (click)="abrirModalDeshabilitados()">
+          <i class="bi bi-eye-slash"></i>
+          <span>Deshabilitados</span>
+        </button>
+        <button class="btn-primary-action" (click)="openNuevoSocioModal()">
+          <i class="bi bi-plus-circle"></i>
+          <span>Nuevo Socio</span>
+        </button>
+      </div>
+    </div>
 
-      <!-- Bloque superior: buscador + botones -->
-      <div class="row mb-4 align-items-center g-2">
-        <!-- Buscador -->
-        <div class="col-12 col-md-4">
-          <div class="input-group">
-            <span class="input-group-text bg-white">
-              <i class="bi bi-search"></i>
-            </span>
-            <input type="text" class="form-control" placeholder="Buscar socio" [(ngModel)]="terminoBusqueda"
-              (ngModelChange)="onBusquedaChange($event)" />
-          </div>
-        </div>
-
-        <!-- Botones alineados entre sí -->
-        <div class="col-12 col-md-8">
-          <div class="d-flex justify-content-md-end justify-content-start gap-2">
-            <button class="Btn" (click)="openNuevoSocioModal()" title="Agregar socio">
-              <div class="sign">+</div>
-              <div class="text">Socio</div>
-            </button>
-            <button class="btn btn-secondary" (click)="abrirModalDeshabilitados()">Socios deshabilitados</button>
-          </div>
+    <!-- Table Card -->
+    <div class="table-card">
+      <div class="table-header-bar">
+        <div class="table-info">
+          <h3><i class="bi bi-table"></i> Lista de Socios</h3>
+          <p>{{socios?.length || 0}} socios registrados</p>
         </div>
       </div>
-
-      <!-- Tabla -->
-      <div class="table-responsive fs-5">
-        <table class="table table-hover align-middle">
-          <thead class="table-primary">
+      
+      <div class="table-wrapper">
+        <table class="modern-table">
+          <thead>
             <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Apellido Paterno</th>
-              <th>Apellido Materno</th>
-              <th>Email</th>
-              <th>Al Corriente</th>
-              <th>Acciones</th>
+              <th><i class="bi bi-hash"></i> ID</th>
+              <th><i class="bi bi-person"></i> Nombre Completo</th>
+              <th><i class="bi bi-envelope"></i> Email</th>
+              <th><i class="bi bi-check-circle"></i> Estado</th>
+              <th><i class="bi bi-gear"></i> Acciones</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let socio of socios">
-              <td>{{socio.socioID}}</td>
-              <td>{{socio.nombre}}</td>
-              <td>{{socio.apellidoPaterno}}</td>
-              <td>{{socio.apellidoMaterno}}</td>
-              <td>{{socio.email}}</td>
               <td>
-                <span class="badge" [ngClass]="socio.alCorriente ? 'bg-success' : 'bg-danger'">
-                  {{ socio.alCorriente ? 'Sí' : 'No' }}
+                <span class="id-badge">#{{socio.socioID}}</span>
+              </td>
+              <td>
+                <div class="member-info">
+                  <div class="member-avatar">{{socio.nombre?.charAt(0)}}{{socio.apellidoPaterno?.charAt(0)}}</div>
+                  <span class="member-name">{{socio.nombre}} {{socio.apellidoPaterno}} {{socio.apellidoMaterno}}</span>
+                </div>
+              </td>
+              <td>
+                <span class="email-text"><i class="bi bi-envelope-fill"></i> {{socio.email}}</span>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="socio.alCorriente ? 'status-active' : 'status-inactive'">
+                  <i class="bi" [ngClass]="socio.alCorriente ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'"></i>
+                  {{ socio.alCorriente ? 'Al corriente' : 'Pendiente' }}
                 </span>
               </td>
               <td>
-                <div class="d-flex gap-2 justify-content-center">
-                  <button class="btn btn-sm btn-outline-danger" title="Deshabilitar socio" data-bs-toggle="tooltip"
-                    data-bs-placement="top" (click)="abrirModalConfirmar(socio)">
-                    <i class="bi bi-eye-slash fs-5"></i>
+                <div class="action-buttons-cell">
+                  <button class="btn-icon btn-view" (click)="abrirModalFoto(socio)" title="Ver foto">
+                    <i class="bi bi-image"></i>
                   </button>
-
-                  <button class="btn btn-sm btn-outline-primary" title="Editar socio" data-bs-toggle="tooltip"
-                    data-bs-placement="top" (click)="abrirModalEditar(socio)">
-                    <i class="bi bi-pencil fs-5"></i>
+                  <button class="btn-icon btn-edit" (click)="abrirModalEditar(socio)" title="Editar">
+                    <i class="bi bi-pencil"></i>
                   </button>
-
-                  <button class="btn btn-sm btn-outline-info" title="Ver foto del socio" data-bs-toggle="tooltip"
-                    data-bs-placement="top" (click)="abrirModalFoto(socio)">
-                    <i class="bi bi-image fs-5"></i>
+                  <button class="btn-icon btn-delete" (click)="abrirModalConfirmar(socio)" title="Deshabilitar">
+                    <i class="bi bi-trash"></i>
                   </button>
                 </div>
               </td>
@@ -124,227 +155,401 @@
   </div>
 </div>
 
-
-<!-- Modal Nuevo Socio-->
-<div *ngIf="modalVisible" class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <form #formNuevo="ngForm" (ngSubmit)="guardarNuevoSocio()">
-        <div class="modal-header">
-          <h5 class="modal-title">Nuevo Socio</h5>
-          <button type="button" class="btn-close" (click)="cerrarModal()"></button>
+<!-- Modal Nuevo Socio -->
+<div *ngIf="modalVisible" class="modal-overlay">
+  <div class="modal-container">
+    <form #formNuevo="ngForm" (ngSubmit)="guardarNuevoSocio()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon modal-icon-primary">
+            <i class="bi bi-person-plus-fill"></i>
+          </div>
+          <div>
+            <h3>Agregar Nuevo Socio</h3>
+            <p class="modal-subtitle">Completa la información del nuevo miembro</p>
+          </div>
         </div>
+        <button type="button" class="btn-close-modal" (click)="cerrarModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
 
-        <div class="modal-body">
-          <div class="mb-3">
-            <label for="nombre" class="form-label">Nombre</label>
-            <input type="text" class="form-control" id="nombre" name="nombre" [(ngModel)]="nuevoSocio.nombre" required
-              #nombre="ngModel" [class.is-invalid]="formNuevo.submitted && nombre.invalid">
-            <div class="invalid-feedback">El nombre es obligatorio.</div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nombre"><i class="bi bi-person"></i> Nombre</label>
+            <input 
+              type="text" 
+              class="form-input" 
+              id="nombre" 
+              name="nombre" 
+              [(ngModel)]="nuevoSocio.nombre" 
+              required
+              #nombre="ngModel" 
+              [class.error]="formNuevo.submitted && nombre.invalid"
+              placeholder="Ingresa el nombre"
+            />
+            <span class="error-message" *ngIf="formNuevo.submitted && nombre.invalid">
+              <i class="bi bi-exclamation-circle"></i> El nombre es obligatorio
+            </span>
           </div>
 
-          <div class="mb-3">
-            <label for="apellidoPaterno" class="form-label">Apellido Paterno</label>
-            <input type="text" class="form-control" id="apellidoPaterno" name="apellidoPaterno"
-              [(ngModel)]="nuevoSocio.apellidoPaterno" required #apellidoPaterno="ngModel"
-              [class.is-invalid]="formNuevo.submitted && apellidoPaterno.invalid">
-            <div class="invalid-feedback">El apellido paterno es obligatorio.</div>
+          <div class="form-group">
+            <label for="apellidoPaterno"><i class="bi bi-person"></i> Apellido Paterno</label>
+            <input 
+              type="text" 
+              class="form-input" 
+              id="apellidoPaterno" 
+              name="apellidoPaterno"
+              [(ngModel)]="nuevoSocio.apellidoPaterno" 
+              required 
+              #apellidoPaterno="ngModel"
+              [class.error]="formNuevo.submitted && apellidoPaterno.invalid"
+              placeholder="Ingresa el apellido paterno"
+            />
+            <span class="error-message" *ngIf="formNuevo.submitted && apellidoPaterno.invalid">
+              <i class="bi bi-exclamation-circle"></i> El apellido paterno es obligatorio
+            </span>
           </div>
 
-          <div class="mb-3">
-            <label for="apellidoMaterno" class="form-label">Apellido Materno</label>
-            <input type="text" class="form-control" id="apellidoMaterno" name="apellidoMaterno"
-              [(ngModel)]="nuevoSocio.apellidoMaterno" required #apellidoMaterno="ngModel"
-              [class.is-invalid]="formNuevo.submitted && apellidoMaterno.invalid">
-            <div class="invalid-feedback">El apellido materno es obligatorio.</div>
+          <div class="form-group">
+            <label for="apellidoMaterno"><i class="bi bi-person"></i> Apellido Materno</label>
+            <input 
+              type="text" 
+              class="form-input" 
+              id="apellidoMaterno" 
+              name="apellidoMaterno"
+              [(ngModel)]="nuevoSocio.apellidoMaterno" 
+              required 
+              #apellidoMaterno="ngModel"
+              [class.error]="formNuevo.submitted && apellidoMaterno.invalid"
+              placeholder="Ingresa el apellido materno"
+            />
+            <span class="error-message" *ngIf="formNuevo.submitted && apellidoMaterno.invalid">
+              <i class="bi bi-exclamation-circle"></i> El apellido materno es obligatorio
+            </span>
           </div>
 
-          <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="text" class="form-control" id="apellidoMaterno" name="email" [(ngModel)]="nuevoSocio.email"
-              required #email="ngModel" [class.is-invalid]="formNuevo.submitted && email.invalid">
-            <div class="invalid-feedback">El email es obligatorio.</div>
+          <div class="form-group">
+            <label for="email"><i class="bi bi-envelope"></i> Email</label>
+            <input 
+              type="email" 
+              class="form-input" 
+              id="email" 
+              name="email" 
+              [(ngModel)]="nuevoSocio.email"
+              required 
+              #email="ngModel" 
+              [class.error]="formNuevo.submitted && email.invalid"
+              placeholder="correo@ejemplo.com"
+            />
+            <span class="error-message" *ngIf="formNuevo.submitted && email.invalid">
+              <i class="bi bi-exclamation-circle"></i> El email es obligatorio
+            </span>
           </div>
 
-          <div class="mb-3">
-            <label for="fotoUrl" class="form-label">Foto del socio</label>
-            <input type="file" class="form-control" id="foto" name="foto" (change)="onFotoSeleccionada($event)" required
-              #fotoInput="ngModel" ngModel [class.is-invalid]="formNuevo.submitted && !fotoSeleccionada">
-            <div class="invalid-feedback" *ngIf="formNuevo.submitted && !fotoSeleccionada">
-              La foto es obligatoria.
+          <div class="form-group full-width">
+            <label for="foto"><i class="bi bi-camera"></i> Foto del socio</label>
+            <div class="file-upload-wrapper">
+              <input 
+                type="file" 
+                class="file-input" 
+                id="foto" 
+                name="foto" 
+                (change)="onFotoSeleccionada($event)" 
+                required
+                #fotoInput="ngModel" 
+                ngModel 
+                accept="image/*"
+              />
+              <label for="foto" class="file-label">
+                <i class="bi bi-cloud-upload"></i>
+                <div class="file-label-text">
+                  <span class="file-label-title">{{ fotoSeleccionada ? 'Foto seleccionada ✓' : 'Seleccionar foto' }}</span>
+                  <span class="file-label-subtitle">JPG, PNG o GIF (Max. 5MB)</span>
+                </div>
+              </label>
             </div>
+            <span class="error-message" *ngIf="formNuevo.submitted && !fotoSeleccionada">
+              <i class="bi bi-exclamation-circle"></i> La foto es obligatoria
+            </span>
           </div>
         </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="cerrarModal()">Cancelar</button>
-          <button type="submit" class="btn btn-primary" [disabled]="!formNuevo.valid || !fotoSeleccionada">
-            Guardar
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<!-- Boton deshabilitar-->
-
-<div *ngIf="modalConfirmarVisible" class="modal fade show d-block" tabindex="-1"
-  style="background-color: rgba(0,0,0,0.5);">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Confirmar deshabilitación</h5>
-        <button type="button" class="btn-close" (click)="cerrarModalConfirmar()"></button>
       </div>
-      <div class="modal-body">
-        <p>¿Estás seguro que deseas deshabilitar al socio <strong>{{socioSeleccionado?.nombre}}
-            {{socioSeleccionado?.apellidoPaterno}}</strong>?</p>
-      </div>
+
       <div class="modal-footer">
-        <button class="btn btn-secondary" (click)="cerrarModalConfirmar()">Cancelar</button>
-        <button class="btn btn-danger" (click)="confirmarDeshabilitar()">Deshabilitar</button>
+        <button type="button" class="btn-cancel" (click)="cerrarModal()">
+          <i class="bi bi-x-circle"></i>
+          Cancelar
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="!formNuevo.valid || !fotoSeleccionada">
+          <i class="bi bi-check-circle"></i>
+          Guardar Socio
+        </button>
       </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Confirmar Deshabilitar -->
+<div *ngIf="modalConfirmarVisible" class="modal-overlay">
+  <div class="modal-container modal-small">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-icon modal-icon-warning">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <div>
+          <h3>Confirmar Acción</h3>
+          <p class="modal-subtitle">Esta acción deshabilitará al socio</p>
+        </div>
+      </div>
+      <button type="button" class="btn-close-modal" (click)="cerrarModalConfirmar()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-content">
+        <p>¿Estás seguro que deseas deshabilitar a:</p>
+        <div class="confirm-user-card">
+          <i class="bi bi-person-circle"></i>
+          <strong>{{socioSeleccionado?.nombre}} {{socioSeleccionado?.apellidoPaterno}}</strong>
+        </div>
+        <p class="text-muted">Esta acción puede revertirse posteriormente</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cerrarModalConfirmar()">
+        <i class="bi bi-x-circle"></i>
+        Cancelar
+      </button>
+      <button class="btn-danger" (click)="confirmarDeshabilitar()">
+        <i class="bi bi-trash"></i>
+        Deshabilitar
+      </button>
     </div>
   </div>
 </div>
 
-<!-- Boton ver deshabilitados -->
-
-<div *ngIf="modalDeshabilitadosVisible" class="modal fade show d-block" tabindex="-1"
-  style="background-color: rgba(0,0,0,0.5);">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Socios deshabilitados</h5>
-        <button type="button" class="btn-close" (click)="cerrarModalDeshabilitados()"></button>
+<!-- Modal Socios Deshabilitados -->
+<div *ngIf="modalDeshabilitadosVisible" class="modal-overlay">
+  <div class="modal-container modal-large">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-icon modal-icon-disabled">
+          <i class="bi bi-eye-slash-fill"></i>
+        </div>
+        <div>
+          <h3>Socios Deshabilitados</h3>
+          <p class="modal-subtitle">Gestiona los miembros inactivos</p>
+        </div>
       </div>
-      <div class="modal-body">
-        <table class="table table-bordered table-hover">
-          <thead class="table-light">
+      <button type="button" class="btn-close-modal" (click)="cerrarModalDeshabilitados()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="table-wrapper">
+        <table class="modern-table">
+          <thead>
             <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Apellido Paterno</th>
-              <th>Fecha Baja</th>
-              <th>Acciones</th>
+              <th><i class="bi bi-hash"></i> ID</th>
+              <th><i class="bi bi-person"></i> Nombre</th>
+              <th><i class="bi bi-person"></i> Apellido Paterno</th>
+              <th><i class="bi bi-calendar"></i> Fecha Baja</th>
+              <th><i class="bi bi-gear"></i> Acciones</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let socio of sociosDeshabilitados">
-              <td>{{socio.socioID}}</td>
+              <td><span class="id-badge">#{{socio.socioID}}</span></td>
               <td>{{socio.nombre}}</td>
               <td>{{socio.apellidoPaterno}}</td>
               <td>{{socio.fechaBaja | date}}</td>
               <td>
-                <button class="btn btn-sm btn-success" (click)="abrirConfirmarHabilitar(socio)">Habilitar</button>
+                <button class="btn-success-sm" (click)="abrirConfirmarHabilitar(socio)">
+                  <i class="bi bi-arrow-counterclockwise"></i>
+                  Habilitar
+                </button>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" (click)="cerrarModalDeshabilitados()">Cancelar</button>
-      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cerrarModalDeshabilitados()">
+        <i class="bi bi-x-circle"></i>
+        Cerrar
+      </button>
     </div>
   </div>
 </div>
 
-<!-- Confirmacion para habilitar de nuevo -->
+<!-- Modal Confirmar Habilitar -->
+<div *ngIf="modalConfirmarHabilitarVisible" class="modal-overlay">
+  <div class="modal-container modal-small">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-icon modal-icon-success">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div>
+          <h3>Confirmar Habilitación</h3>
+          <p class="modal-subtitle">Reactivar miembro del gimnasio</p>
+        </div>
+      </div>
+      <button type="button" class="btn-close-modal" (click)="cerrarConfirmarHabilitar()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-content">
+        <p>¿Estás seguro que deseas habilitar a:</p>
+        <div class="confirm-user-card">
+          <i class="bi bi-person-circle"></i>
+          <strong>{{socioAReactivar?.nombre}} {{socioAReactivar?.apellidoPaterno}}</strong>
+        </div>
+        <p class="text-muted">El socio podrá acceder nuevamente al gimnasio</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cerrarConfirmarHabilitar()">
+        <i class="bi bi-x-circle"></i>
+        Cancelar
+      </button>
+      <button class="btn-success" (click)="confirmarHabilitar()">
+        <i class="bi bi-check-circle"></i>
+        Habilitar
+      </button>
+    </div>
+  </div>
+</div>
 
-<div *ngIf="modalConfirmarHabilitarVisible" class="modal fade show d-block" tabindex="-1"
-  style="background-color: rgba(0,0,0,0.5);">
-  <div class="modal-dialog">
-    <div class="modal-content">
+<!-- Modal Editar Socio -->
+<div *ngIf="modalEditarVisible" class="modal-overlay">
+  <div class="modal-container">
+    <form *ngIf="socioEditado" #formEditar="ngForm">
       <div class="modal-header">
-        <h5 class="modal-title">Confirmar habilitación</h5>
-        <button type="button" class="btn-close" (click)="cerrarConfirmarHabilitar()"></button>
+        <div class="modal-title-group">
+          <div class="modal-icon modal-icon-edit">
+            <i class="bi bi-pencil-square"></i>
+          </div>
+          <div>
+            <h3>Editar Información del Socio</h3>
+            <p class="modal-subtitle">Actualiza los datos del miembro</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close-modal" (click)="cerrarModalEditar()">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
+
       <div class="modal-body">
-        <p>¿Estás seguro que deseas habilitar al socio <strong>{{socioAReactivar?.nombre}}
-            {{socioAReactivar?.apellidoPaterno}}</strong>?</p>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" (click)="cerrarConfirmarHabilitar()">Cancelar</button>
-        <button class="btn btn-success" (click)="confirmarHabilitar()">Habilitar</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Editar Socio -->
-
-<div class="modal fade show d-block" *ngIf="modalEditarVisible" tabindex="-1">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content shadow rounded">
-      <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title">Editar socio</h5>
-        <button type="button" class="btn-close btn-close-white" (click)="cerrarModalEditar()"
-          aria-label="Cerrar"></button>
-      </div>
-
-      <form *ngIf="socioEditado" #formEditar="ngForm">
-        <div class="modal-body">
-          <div class="row g-3">
-            <div class="col-md-6">
-              <div class="form-floating">
-                <input type="text" class="form-control" id="nombre" name="nombre" [(ngModel)]="socioEditado.nombre"
-                  placeholder="Nombre" required>
-                <label for="nombre">Nombre</label>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-floating">
-                <input type="text" class="form-control" id="apellidoPaterno" name="apellidoPaterno"
-                  [(ngModel)]="socioEditado.apellidoPaterno" placeholder="Apellido paterno">
-                <label for="apellidoPaterno">Apellido paterno</label>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-floating">
-                <input type="text" class="form-control" id="apellidoMaterno" name="apellidoMaterno"
-                  [(ngModel)]="socioEditado.apellidoMaterno" placeholder="Apellido materno">
-                <label for="apellidoMaterno">Apellido materno</label>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-floating">
-                <input type="text" class="form-control" id="email" name="email" [(ngModel)]="socioEditado.email"
-                  placeholder="Email">
-                <label for="email">Email</label>
-              </div>
-            </div>
-
-            <!-- Agrega más campos aquí si lo necesitas -->
+        <div class="edit-user-info">
+          <div class="edit-avatar">{{socioEditado.nombre?.charAt(0)}}{{socioEditado.apellidoPaterno?.charAt(0)}}</div>
+          <div class="edit-user-details">
+            <p class="edit-user-id"><i class="bi bi-hash"></i> ID: {{socioEditado.socioID}}</p>
+            <p class="edit-user-status">
+              <span class="status-badge" [ngClass]="socioEditado.alCorriente ? 'status-active' : 'status-inactive'">
+                <i class="bi" [ngClass]="socioEditado.alCorriente ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'"></i>
+                {{ socioEditado.alCorriente ? 'Al corriente' : 'Pendiente' }}
+              </span>
+            </p>
           </div>
         </div>
 
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" (click)="cerrarModalEditar()">Cancelar</button>
-          <button type="submit" class="btn btn-success" [disabled]="!formEditar.valid"
-            (click)="confirmarEditar()">Guardar cambios</button>
+        <div class="form-divider"></div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="editNombre"><i class="bi bi-person"></i> Nombre</label>
+            <input 
+              type="text" 
+              class="form-input" 
+              id="editNombre" 
+              name="nombre" 
+              [(ngModel)]="socioEditado.nombre"
+              required
+              placeholder="Ingresa el nombre"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editApellidoPaterno"><i class="bi bi-person"></i> Apellido Paterno</label>
+            <input 
+              type="text" 
+              class="form-input" 
+              id="editApellidoPaterno" 
+              name="apellidoPaterno"
+              [(ngModel)]="socioEditado.apellidoPaterno"
+              placeholder="Ingresa el apellido paterno"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editApellidoMaterno"><i class="bi bi-person"></i> Apellido Materno</label>
+            <input 
+              type="text" 
+              class="form-input" 
+              id="editApellidoMaterno" 
+              name="apellidoMaterno"
+              [(ngModel)]="socioEditado.apellidoMaterno"
+              placeholder="Ingresa el apellido materno"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editEmail"><i class="bi bi-envelope"></i> Email</label>
+            <input 
+              type="email" 
+              class="form-input" 
+              id="editEmail" 
+              name="email" 
+              [(ngModel)]="socioEditado.email"
+              placeholder="correo@ejemplo.com"
+            />
+          </div>
         </div>
-      </form>
-    </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="cerrarModalEditar()">
+          <i class="bi bi-x-circle"></i>
+          Cancelar
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="!formEditar.valid" (click)="confirmarEditar()">
+          <i class="bi bi-save"></i>
+          Guardar Cambios
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 
-<!-- Ver foto -->
-
-<div *ngIf="modalFotoVisible" class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.7);">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content bg-dark text-white">
-      <div class="modal-header border-0">
-        <h5 class="modal-title">Foto de {{socioConFoto?.nombre}}</h5>
-        <button type="button" class="btn-close btn-close-white" (click)="cerrarModalFoto()"></button>
+<!-- Modal Ver Foto -->
+<div *ngIf="modalFotoVisible" class="modal-overlay">
+  <div class="modal-container modal-photo">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-icon modal-icon-photo">
+          <i class="bi bi-image-fill"></i>
+        </div>
+        <div>
+          <h3>Foto del Socio</h3>
+          <p class="modal-subtitle">{{socioConFoto?.nombre}} {{socioConFoto?.apellidoPaterno}}</p>
+        </div>
       </div>
-      <div class="modal-body text-center">
-        <img [src]="'https://localhost:7140' + socioConFoto?.fotoUrl" alt="Foto del socio"
-          class="img-fluid rounded shadow" style="max-height: 600px;">
-      </div>
+      <button type="button" class="btn-close-modal" (click)="cerrarModalFoto()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="modal-body photo-container">
+      <img 
+        [src]="'https://localhost:7140' + socioConFoto?.fotoUrl" 
+        alt="Foto del socio"
+        class="member-photo"
+      />
     </div>
   </div>
 </div>

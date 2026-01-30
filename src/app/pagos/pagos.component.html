@@ -1,238 +1,299 @@
-<!-- Navbar principal -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
-  <div class="container-fluid">
-    <!-- Marca + título -->
-    <a class="navbar-brand fw-bold d-flex align-items-center" [routerLink]="['/home']">
-      <span class="ms-2 fs-4">GymPro</span> <!-- margen extra -->
-      <span class="ms-4 "> |</span>
-      <span class="ms-4 fs-5">Pagos</span>
-    </a>
+<!-- Mobile Menu Toggle -->
+<button class="mobile-menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('show')">
+  <i class="bi bi-list"></i>
+</button>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
-      aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
+<!-- Sidebar Overlay for mobile -->
+<div class="sidebar-overlay" onclick="document.querySelector('.sidebar').classList.remove('show')"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <i class="bi bi-lightning-charge-fill"></i>
+      <span class="logo-text">GymPro</span>
+    </div>
+    <button class="close-sidebar" onclick="document.querySelector('.sidebar').classList.remove('show')">
+      <i class="bi bi-x-lg"></i>
     </button>
+  </div>
 
-    <!-- Menú global -->
-    <div class="collapse navbar-collapse" id="navbarMenu">
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/socios']">Socios</a></li>
-        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/estadisticas']">Estadísticas</a></li>
-        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/personal']">Personal</a></li>
-        <li class="nav-item fs-5"><a class="nav-link" [routerLink]="['/inventario']">Inventario</a></li>
+  <nav class="sidebar-nav">
+    <a class="nav-item" routerLink="/socios" routerLinkActive="active">
 
+      <i class="bi bi-people-fill"></i>
+      <span>Socios</span>
+    </a>
+    <a [routerLink]="['/pagos']" class="nav-item">
+      <i class="bi bi-credit-card"></i>
+      <span>Pagos</span>
+    </a>
+    <a [routerLink]="['/estadisticas']" class="nav-item">
+      <i class="bi bi-bar-chart-fill"></i>
+      <span>Estadísticas</span>
+    </a>
+    <a [routerLink]="['/personal']" class="nav-item">
+      <i class="bi bi-person-badge"></i>
+      <span>Personal</span>
+    </a>
+    <a [routerLink]="['/inventario']" class="nav-item">
+      <i class="bi bi-box-seam"></i>
+      <span>Inventario</span>
+    </a>
+  </nav>
 
-        <!-- Ícono de usuario con dropdown -->
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button"
-            data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-person-circle fs-3"></i>
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-            <li><a class="dropdown-item" (click)="cerrarSesion()">Cerrar Sesión</a></li>
-          </ul>
-        </li>
-      </ul>
+  <div class="sidebar-footer">
+    <div class="user-profile">
+      <i class="bi bi-person-circle"></i>
+      <span>Usuario</span>
+    </div>
+    <button class="logout-btn" (click)="cerrarSesion()">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Cerrar Sesión</span>
+    </button>
+  </div>
+</div>
+
+<!-- Sidebar Toggle Button -->
+<button class="sidebar-toggle"
+  onclick="document.querySelector('.sidebar').classList.toggle('collapsed'); document.querySelector('.main-content').classList.toggle('sidebar-collapsed');">
+  <i class="bi bi-chevron-left toggle-icon"></i>
+</button>
+
+<!-- ===== CONTENIDO ===== -->
+<div class="main-content">
+
+  <div class="page-header">
+    <h1>Gestión de pagos</h1>
+    <p>Administra y registra pagos de socios</p>
+  </div>
+
+  <div class="controls-bar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Buscar por nombre, email o ID..." [(ngModel)]="terminoBusqueda"
+        (ngModelChange)="onBusquedaChange($event)" />
+    </div>
+
+    <div class="col-auto ms-auto">
+      <button class="btn btn-primary fw-bold" data-bs-toggle="modal" data-bs-target="#visitasModal">
+        <i class="bi bi-person-plus"></i> Registrar Visitas
+      </button>
+    </div>
+
+<!-- Modal de Visitas -->
+<div class="modal fade" id="visitasModal" tabindex="-1"
+     aria-labelledby="visitasModalLabel" aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content shadow rounded">
+
+      <!-- Header -->
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="visitasModalLabel">
+          Registro de Visitas
+        </h5>
+
+        <button type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="modal"
+                aria-label="Cerrar">
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+
+        <div class="mb-3">
+          <label class="form-label">Número de personas</label>
+          <input type="number"
+                 class="form-control"
+                 [(ngModel)]="numPersonas"
+                 (input)="calcularTotalVisitas()"
+                 min="1">
+        </div>
+
+        <p class="mb-2">
+          <strong>Precio por persona:</strong>
+          {{ precioVisita | currency:'MXN':'symbol':'1.0-0' }}
+        </p>
+
+        <p>
+          <strong>Total:</strong>
+          {{ totalVisitas | currency:'MXN':'symbol':'1.0-0' }}
+        </p>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button class="btn btn-secondary"
+                data-bs-dismiss="modal">
+          Cancelar
+        </button>
+
+        <button class="btn btn-success"
+                [disabled]="numPersonas <= 0"
+                (click)="guardarVisitas()">
+          Guardar
+        </button>
+      </div>
+
     </div>
   </div>
-</nav>
 
-<!-- Contenedor principal -->
-<div class="container mt-4 pagos-container">
-  <div class="card shadow-lg border-0 rounded-3">
-    <div class="card-body">
-      <h2 class="mb-4 text-secondary fw-bold">Gestión de pagos</h2>
+</div>
 
-      <!-- Buscador -->
-      <div class="row mb-4 align-items-center justify-content-between">
-        <!-- Buscador -->
-        <div class="col-md-4 col-sm-6">
-          <div class="input-group">
-            <span class="input-group-text bg-white">
-              <i class="bi bi-search"></i>
-            </span>
-            <input type="text" class="form-control" placeholder="Buscar socio" [(ngModel)]="terminoBusqueda"
-              (ngModelChange)="onBusquedaChange($event)" />
-          </div>
+
+
+
+  </div>
+
+  <div class="table-header-bar">
+        <div class="table-info">
+          <h3><i class="bi bi-cash-coin"></i>Pagos de socios</h3>
+          <p>{{socios?.length || 0}} socios registrados</p>
+        </div>
+      </div>
+
+  <!-- TABLA -->
+  <div class="table-wrapper">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th><i class="bi bi-hash"></i> ID</th>
+          <th><i class="bi bi-person"></i> Nombre Completo</th>
+          <th class="bi bi-envelope"> Email</th>
+          <th class="bi bi-calendar"> Fecha Pago</th>
+          <th><i class="bi bi-check-circle"></i> Estado</th>
+          <th><i class="bi bi-gear"></i> Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let socio of socios">
+          <td>
+            <span class="id-badge">#{{socio.socioID}}</span>
+          </td>
+          <td>
+            <div class="member-info">
+              <div class="member-avatar">{{socio.nombre?.charAt(0)}}{{socio.apellidoPaterno?.charAt(0)}}</div>
+              <span class="member-name">{{socio.nombre}} {{socio.apellidoPaterno}} {{socio.apellidoMaterno}}</span>
+            </div>
+          </td>
+          <span class="email-text"><i class="bi bi-envelope-fill"></i> {{socio.email}}</span>
+          <td>{{socio.fechaPago | date:'dd/MM/yyyy'}}</td>
+
+          <td>
+                <span class="status-badge" [ngClass]="socio.alCorriente ? 'status-active' : 'status-inactive'">
+                  <i class="bi" [ngClass]="socio.alCorriente ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'"></i>
+                  {{ socio.alCorriente ? 'Al corriente' : 'Pendiente' }}
+                </span>
+              </td>
+
+          <td>
+            <button class="action-btn-pay" (click)="abrirModalPagos(socio)">
+              <i class="bi bi-cash-coin"></i>
+              <span>Pagar</span>
+            </button>
+
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+
+<!-- Modal de Pagos -->
+<div *ngIf="modalPagosVisible" class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+
+    <div class="modal-content shadow rounded">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">Pagos de {{socioConPagos?.nombre}}</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModalPagos()"
+          aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Último pago -->
+        <p *ngIf="ultimoPago">Último pago: {{ultimoPago.fechaPago | date}} - ${{ultimoPago.monto}} -
+          {{ultimoPago.metodoPago}}</p>
+
+        <div *ngIf="socioConPagos">
+          <p>Fecha de Registro: {{ socioConPagos.fechaRegistro | date:'dd/MM/yyyy' }}</p>
         </div>
 
-        <div class="col-auto">
-          <button class="btn btn-primary fw-bold" data-bs-toggle="modal" data-bs-target="#visitasModal">
-            <i class="bi bi-person-plus"></i> Registrar Visitas
-          </button>
-        </div>
-
-        <!-- Modal de Visitas -->
-        <div class="row align-items-center justify-content-between mb-4">
-
-          <div class="modal fade" id="visitasModal" tabindex="-1" aria-labelledby="visitasModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog modal-md">
-              <div class="modal-content shadow rounded">
-                <div class="modal-header bg-primary text-white">
-                  <h5 class="modal-title" id="visitasModalLabel">Registro de Visitas</h5>
-                  <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                    aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body">
-                  <div class="mb-3">
-                    <label for="numPersonas" class="form-label">Número de personas</label>
-                    <input type="number" id="numPersonas" class="form-control" [(ngModel)]="numPersonas"
-                      (input)="calcularTotalVisitas()" min="1">
-                  </div>
-                  <p><strong>Precio por persona:</strong> {{ precioVisita | currency:'MXN':'symbol':'1.0-0' }}</p>
-                  <p><strong>Total:</strong> {{ totalVisitas | currency:'MXN':'symbol':'1.0-0' }}</p>
-                </div>
-                <div class="modal-footer">
-                  <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                  <button class="btn btn-success" [disabled]="numPersonas <= 0"
-                    (click)="guardarVisitas()">Guardar</button>
-                </div>
+        <!-- Formulario de nuevo pago -->
+        <form #formPago="ngForm">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="form-floating">
+                <input type="date" class="form-control" id="fechaPago" name="fechaPago"
+                  [(ngModel)]="nuevoPago.fechaPago" [max]="maxAdelanto" required>
+                <label for="fechaPago">Fecha de pago</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating">
+                <input type="number" class="form-control" id="monto" name="monto" [(ngModel)]="nuevoPago.monto"
+                  placeholder="Monto" required>
+                <label for="monto">Monto</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating">
+                <select class="form-select" id="metodo" name="metodo" [(ngModel)]="nuevoPago.metodoPago" required>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Tarjeta">Tarjeta</option>
+                  <option value="Transferencia">Transferencia</option>
+                </select>
+                <label for="metodo">Método de pago</label>
               </div>
             </div>
           </div>
-        </div>
+        </form>
 
-        <!-- Tabla -->
-        <div class="table-responsive fs-5">
-          <table class="table table-hover align-middle">
-            <thead class="table-light">
-              <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Apellido Paterno</th>
-                <th>Apellido Materno</th>
-                <th>Email</th>
-                <th>Fecha Pago</th>
-                <th>Al Corriente</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let socio of socios">
-                <td>{{socio.socioID}}</td>
-                <td>{{socio.nombre}}</td>
-                <td>{{socio.apellidoPaterno}}</td>
-                <td>{{socio.apellidoMaterno}}</td>
-                <td>{{socio.email}}</td>
-                <td>{{socio.fechaPago | date:'dd/MM/yyyy'}}</td>
-
-                <td>
-                  <span class="badge" [ngClass]="socio.alCorriente ? 'bg-success' : 'bg-danger'">
-                    {{ socio.alCorriente ? 'Sí' : 'No' }}
-                  </span>
-                </td>
-                <td class="text-center">
-                  <button class="btn btn-outline-success pago-btn" data-bs-toggle="tooltip" data-bs-placement="top"
-                    title="Hacer pago" (click)="abrirModalPagos(socio)">
-                    <i class="bi bi-cash-coin pago-icon"></i>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <!-- Historial de pagos -->
+        <h6 class="mt-4">Historial de pagos</h6>
+        <table class="table table-sm table-bordered">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Monto</th>
+              <th>Método</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let pago of historialPagos">
+              <td>{{pago.fechaPago | date}}</td>
+              <td>${{pago.monto}}</td>
+              <td>{{pago.metodoPago}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cerrarModalPagos()">Cerrar</button>
+        <button class="btn btn-success" [disabled]="!formPago.valid" (click)="confirmarPago()">Confirmar pago</button>
       </div>
     </div>
   </div>
-
-  <!-- Modal de Pagos -->
-  <div *ngIf="modalPagosVisible" class="modal fade show d-block" tabindex="-1"
-    style="background-color: rgba(0,0,0,0.5);">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content shadow rounded">
-        <div class="modal-header bg-success text-white">
-          <h5 class="modal-title">Pagos de {{socioConPagos?.nombre}}</h5>
-          <button type="button" class="btn-close btn-close-white" (click)="cerrarModalPagos()"
-            aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body">
-          <!-- Último pago -->
-          <p *ngIf="ultimoPago">Último pago: {{ultimoPago.fechaPago | date}} - ${{ultimoPago.monto}} -
-            {{ultimoPago.metodoPago}}</p>
-
-          <div *ngIf="socioConPagos">
-            <p>Fecha de Registro: {{ socioConPagos.fechaRegistro | date:'dd/MM/yyyy' }}</p>
-          </div>
-
-          <!-- Formulario de nuevo pago -->
-          <form #formPago="ngForm">
-            <div class="row g-3">
-              <div class="col-md-4">
-                <div class="form-floating">
-                  <input type="date" class="form-control" id="fechaPago" name="fechaPago"
-                    [(ngModel)]="nuevoPago.fechaPago" [max]="maxAdelanto" required>
-                  <label for="fechaPago">Fecha de pago</label>
-                </div>
-              </div>
-              <div class="col-md-4">
-                <div class="form-floating">
-                  <input type="number" class="form-control" id="monto" name="monto" [(ngModel)]="nuevoPago.monto"
-                    placeholder="Monto" required>
-                  <label for="monto">Monto</label>
-                </div>
-              </div>
-              <div class="col-md-4">
-                <div class="form-floating">
-                  <select class="form-select" id="metodo" name="metodo" [(ngModel)]="nuevoPago.metodoPago" required>
-                    <option value="Efectivo">Efectivo</option>
-                    <option value="Tarjeta">Tarjeta</option>
-                    <option value="Transferencia">Transferencia</option>
-                  </select>
-                  <label for="metodo">Método de pago</label>
-                </div>
-              </div>
-            </div>
-          </form>
-
-          <!-- Historial de pagos -->
-          <h6 class="mt-4">Historial de pagos</h6>
-          <table class="table table-sm table-bordered">
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Monto</th>
-                <th>Método</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let pago of historialPagos">
-                <td>{{pago.fechaPago | date}}</td>
-                <td>${{pago.monto}}</td>
-                <td>{{pago.metodoPago}}</td>
-                <td>
-                  <span class="badge" [ngClass]="pago.alCorriente ? 'bg-success' : 'bg-danger'">
-                    {{ pago.alCorriente ? 'Al corriente' : 'Atrasado' }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" (click)="cerrarModalPagos()">Cerrar</button>
-          <button class="btn btn-success" [disabled]="!formPago.valid" (click)="confirmarPago()">Confirmar pago</button>
-        </div>
+</div>
+<!-- Modal de confirmación -->
+<div class="modal fade" id="confirmacionModal" tabindex="-1" aria-labelledby="confirmacionModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content shadow rounded">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title" id="confirmacionModalLabel">Éxito</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body text-center">
+        <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
+        <p class="mt-3 mb-0 fw-bold">Visita registrada exitosamente</p>
       </div>
     </div>
   </div>
-  <!-- Modal de confirmación -->
-  <div class="modal fade" id="confirmacionModal" tabindex="-1" aria-labelledby="confirmacionModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered">
-      <div class="modal-content shadow rounded">
-        <div class="modal-header bg-success text-white">
-          <h5 class="modal-title" id="confirmacionModalLabel">Éxito</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <div class="modal-body text-center">
-          <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
-          <p class="mt-3 mb-0 fw-bold">Visita registrada exitosamente</p>
-        </div>
-      </div>
-    </div>
-  </div>
+</div>
